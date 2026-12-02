@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}System Manajemen Stok{% endblock %}</title>
+  <style>
+    :root {
+      --sidebar-bg: #2563eb;
+      --sidebar-dark: #1d4ed8;
+      --sidebar-active: #3b82f6;
+      --page-bg: #dbeafe;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #bfdbfe 0%, #eff6ff 55%, #dbeafe 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 225px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 4px 0 18px rgba(30, 64, 175, 0.14);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #e0e7ff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .menu-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .menu-link.active {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 #93c5fd;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 12px;
+      font-size: 12px;
+      color: #dbeafe;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-x: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .page-heading p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .user-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.06);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--sidebar-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-light { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .AMAN, .Masuk { background: #dcfce7; color: #15803d; }
+    .MENIPIS { background: #fef3c7; color: #b45309; }
+    .HABIS, .Keluar { background: #fee2e2; color: #b91c1c; }
+
+    #pesan {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .ok { background: #dcfce7; color: #166534; display: block !important; }
+    .err { background: #fee2e2; color: #991b1b; display: block !important; }
+
+    @media (max-width: 768px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">📦</div>
+          <div class="brand-title">System<br/>Manajemen Stok</div>
+        </div>
+        <div class="menu-list">
+          <a href="/" class="menu-link {% if active_page == 'dashboard' %}active{% endif %}">📊 Dashboard</a>
+          <a href="/barang" class="menu-link {% if active_page == 'barang' %}active{% endif %}">📋 Data Barang</a>
+          <a href="/transaksi" class="menu-link {% if active_page == 'transaksi' %}active{% endif %}">🔄 Transaksi</a>
+          <a href="/riwayat" class="menu-link {% if active_page == 'riwayat' %}active{% endif %}">🕒 Riwayat Transaksi</a>
+          <a href="/laporan" class="menu-link {% if active_page == 'laporan' %}active{% endif %}">📈 Laporan</a>
+        </div>
+      </div>
+      <div class="sidebar-footer">Flask + SQLite + Docker</div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div class="page-heading">
+          <h1>{% block heading %}Dashboard{% endblock %}</h1>
+          <p>{% block subtitle %}Ringkasan informasi stok barang{% endblock %}</p>
+        </div>
+        <div class="user-pill">👤 Admin Gudang</div>
+      </div>
+
+      <div id="pesan"></div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    function tampilPesan(teks, sukses = true) {
+      const el = document.getElementById("pesan");
+      if (!el) return;
+      el.textContent = teks;
+      el.className = sukses ? "ok" : "err";
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

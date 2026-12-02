@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Barang - System Manajemen Stok</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #bfdbfe 0%, #eff6ff 60%, #dbeafe 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 230px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 22px 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(29, 78, 216, 0.15);
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-list a {
+      text-decoration: none;
+      color: #dbeafe;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .nav-list a:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .nav-list a.active { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+    .sidebar-note {
+      font-size: 12px;
+      color: #bfdbfe;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 12px;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-x: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 25px; }
+    .header p { margin: 3px 0 0; color: #475569; font-size: 13.5px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-edit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 10px; font-size: 12px; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 5px 10px; font-size: 12px; }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .form-box { display: none; margin-bottom: 18px; }
+    .form-box.show { display: block; }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      background: #ffffff;
+    }
+    input:focus, select:focus { outline: none; border-color: #2563eb; }
+
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar input { flex: 1; min-width: 220px; }
+    .toolbar select { width: 210px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13.5px; }
+    th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .AMAN { background: #dcfce7; color: #15803d; }
+    .MENIPIS { background: #fef3c7; color: #b45309; }
+    .HABIS { background: #fee2e2; color: #b91c1c; }
+
+    #pesan {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .ok { background: #dcfce7; color: #166534; display: block !important; }
+    .err { background: #fee2e2; color: #991b1b; display: block !important; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .toolbar select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">📦 System<br/>Manajemen Stok</div>
+      <div class="nav-list">
+        <a href="/">📊 Dashboard</a>
+        <a href="/barang" class="active">📋 Data Barang</a>
+        <a href="/transaksi">🔄 Transaksi</a>
+      </div>
+    </div>
+    <div class="sidebar-note">Flask + SQLite + Docker</div>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1>Data Barang</h1>
+        <p>Kelola data barang yang tersedia</p>
+      </div>
+      <button class="btn btn-primary" onclick="toggleForm()">+ Tambah Barang</button>
+    </div>
+
+    <div id="pesan"></div>
+
+    <div class="panel form-box show" id="formCard">
+      <h3 style="margin:0 0 14px;">Tambah Barang Baru</h3>
+      <form id="formBarang">
+        <div class="grid-form">
+          <div>
+            <label>Kode Barang *</label>
+            <input type="text" id="kode" placeholder="Contoh: BRG-03" required />
+          </div>
+          <div>
+            <label>Nama Barang *</label>
+            <input type="text" id="nama" placeholder="Contoh: Minyak Goreng 2L" required />
+          </div>
+          <div>
+            <label>Jenis / Kategori *</label>
+            <select id="jenis">
+              <option value="standar">standar (StokBarang)</option>
+              <option value="elektronik">elektronik (StokBarangElektronik)</option>
+              <option value="habis_pakai">habis_pakai (StokBarangHabisPakai)</option>
+            </select>
+          </div>
+          <div>
+            <label>Harga (Rp) *</label>
+            <input type="number" id="harga" placeholder="35000" min="0" required />
+          </div>
+          <div>
+            <label>Stok Awal *</label>
+            <input type="number" id="jumlah_stok" placeholder="10" min="0" required />
+          </div>
+          <div>
+            <label>Info Tambahan</label>
+            <input type="text" id="info_tambahan" placeholder="Opsional" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="toggleForm()">✕ Tutup</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" id="cariInput" placeholder="Cari nama atau kode barang..." oninput="renderTabel()" />
+        <select id="filterJenis" onchange="renderTabel()">
+          <option value="semua">Semua Jenis</option>
+          <option value="standar">standar</option>
+          <option value="elektronik">elektronik</option>
+          <option value="habis_pakai">habis_pakai</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Barang</th>
+            <th>Class OOP</th>
+            <th>Stok</th>
+            <th>Harga</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelBarang"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let daftarBarang = [];
+
+    function tampilPesan(teks, sukses = true) {
+      const el = document.getElementById("pesan");
+      el.textContent = teks;
+      el.className = sukses ? "ok" : "err";
+    }
+
+    function toggleForm() {
+      document.getElementById("formCard").classList.toggle("show");
+    }
+
+    function renderTabel() {
+      const q = document.getElementById("cariInput").value.trim().toLowerCase();
+      const jenis = document.getElementById("filterJenis").value;
+
+      const filtered = daftarBarang.filter(item => {
+        const cocokTeks = !q ||
+          String(item.kode).toLowerCase().includes(q) ||
+          String(item.nama).toLowerCase().includes(q);
+        const cocokJenis = jenis === "semua" || item.jenis === jenis;
+        return cocokTeks && cocokJenis;
+      });
+
+      const tbody = document.getElementById("tabelBarang");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Tidak ada data barang yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${item.kode}</strong></td>
+          <td>${item.nama}</td>
+          <td>${item.jenis_class}</td>
+          <td>${item.jumlah_stok}</td>
+          <td>Rp ${Number(item.harga).toLocaleString("id-ID")}</td>
+          <td><span class="badge ${item.status_stok}">${item.status_stok}</span></td>
+          <td>
+            <a class="btn btn-edit" href="/edit/${encodeURIComponent(item.kode)}">✎ Edit</a>
+            <button class="btn btn-del" onclick="hapusBarang('${item.kode}')">🗑 Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function muatBarang() {
+      const res = await fetch("/api/stok");
+      const hasil = await res.json();
+      daftarBarang = hasil.data || [];
+      renderTabel();
+    }
+
+    async function hapusBarang(kode) {
+      if (!confirm(`Yakin ingin menghapus barang ${kode}?`)) return;
+      const res = await fetch(`/api/stok/${encodeURIComponent(kode)}`, { method: "DELETE" });
+      const hasil = await res.json();
+      tampilPesan(hasil.pesan || "Barang dihapus", res.ok);
+      if (res.ok) muatBarang();
+    }
+
+    document.getElementById("formBarang").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const infoVal = document.getElementById("info_tambahan").value.trim();
+      const payload = {
+        kode: document.getElementById("kode").value.trim(),
+        nama: document.getElementById("nama").value.trim(),
+        jenis: document.getElementById("jenis").value,
+        harga: Number(document.getElementById("harga").value),
+        jumlah_stok: Number(document.getElementById("jumlah_stok").value)
+      };
+      if (infoVal) payload.info_tambahan = infoVal;
+
+      const res = await fetch("/api/stok", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const hasil = await res.json();
+      tampilPesan(hasil.pesan || JSON.stringify(hasil), res.ok);
+      if (res.ok) {
+        e.target.reset();
+        muatBarang();
+      }
+    });
+
+    muatBarang();
+  </script>
+</body>
+</html>
