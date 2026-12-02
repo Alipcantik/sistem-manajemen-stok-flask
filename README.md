@@ -1,12 +1,12 @@
 # Sistem Manajemen Stok (Flask, SQLite, Docker)
 
 ## Identitas Mahasiswa
-- **Nama:** [Isi Nama Lengkap]
-- **NIM:** [Isi NIM]
-- **Kelas:** [Isi Kelas]
+- **Nama:** Alifatur Rossidah
+- **NPM:** [2371020051]
+- **Kelas:** [7E]
 
 ## Tautan Pengumpulan
-- **Repositori GitHub:** [Tempel Link Repositori GitHub]
+- **Repositori GitHub:** https://github.com/Alipcantik/sistem-manajemen-stok-flask.git
 - **Video Tutorial (Google Drive):** [Tempel Link Video Google Drive]
 
 ## Cara Menjalankan dengan Docker
