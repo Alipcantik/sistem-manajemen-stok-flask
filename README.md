@@ -2,8 +2,8 @@
 
 ## Identitas Mahasiswa
 - **Nama:** Alifatur Rossidah
-- **NPM:** [2371020051]
-- **Kelas:** [7E]
+- **NPM:** 2371020051
+- **Kelas:** 7E
 
 ## Tautan Pengumpulan
 - **Repositori GitHub:** https://github.com/Alipcantik/sistem-manajemen-stok-flask.git
